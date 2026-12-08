@@ -9,32 +9,11 @@ spec:
   extends: ACTION.procedure.v1
 
 # IPS-specific behaviour of ACTION.procedure.v1, checked against "IPS - History of Procedures.opt".
-# Taken from the EPS procedure mapping of the Nordic hackathon (ConceptMap-free version), keeping only what
-# the vanilla model does not cover and the IPS template has a node for.
 #
 # Status: the template pins each careflow step to one current_state. The vanilla model writes 530 (suspended)
 # for on-hold; the template's "On hold" step (at0038) requires 527 (postponed), so ISMTransitionFhirToOpenEhr
 # is overwritten. careflowStep writes the template's step next to it. openEHR -> FHIR keeps reading the vanilla
 # current_state.
-#
-# Performed and performer: this section is a sub-context, so $composition is the IPS composition. Its context times,
-# participations and provider are the document's, not the procedure's, and one IPS holds many procedures.
-# - performed is overwritten to use the ACTION's own time. To openEHR, a dateTime and a Period's end go to time through
-#   the vanilla actionPerformed and actionTimeFromPerformedEnd; a Period's start goes to Start datetime (at0073), and to
-#   time when there is no end. Back to FHIR, performed is the dateTime of time; at0073 is not read back.
-# - performer is read from the ACTION's other_participations, openEHR -> FHIR only. It is not written to openEHR: the
-#   ACTION-level mappings tried for Procedure.performer.actor did not work with this template (a performer with a
-#   reference and display wrote nothing to other_participations, and the flat unmarshaller rejected an ACTION
-#   provider that had only an id). Writing it to the IPS composition instead would give the whole document the
-#   performer of one procedure. provider is overwritten only so that it no longer writes the composition's
-#   provider; the engine does not read an ACTION provider back.
-# composer (from Procedure.recorder) stays on the composition, as it does for the other IPS sections.
-#
-# Dropped from the EPS mapping:
-# - code, category, bodySite, note: already in the vanilla model.
-# - statusReason (at0014), outcome (at0048), complication (at0006), performedDateTime (at0060 End datetime),
-#   usedReference / usedCode / focalDevice (CLUSTER.device.v1): not in the IPS template.
-# The vanilla category (at0067) and comment (at0005) are not in the IPS template either.
 mappings:
   - name: "ISMTransitionFhirToOpenEhr"
     extension: "overwrite"
